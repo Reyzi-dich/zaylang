@@ -3,9 +3,8 @@ use std::fmt;
 
 use logos::Logos;
 
-use crate::infra::span::{ Spanned, Span };
+use super::LexerErrorKind;
 
-// -- Token
 #[derive(Logos, Debug, Clone, PartialEq)]
 #[logos(error = LexerErrorKind)]
 pub enum Token {
@@ -62,22 +61,6 @@ pub enum Token {
   Eof
 }
 
-// -- Error
-#[derive(Debug, Clone, PartialEq)]
-pub enum LexerErrorKind {
-  UnexpectedCharacter(String),
-  UnterminatedString,
-  InvalidEscape(String)
-}
-
-// -- Defaults
-impl Default for LexerErrorKind {
-  fn default() -> Self {
-    LexerErrorKind::UnexpectedCharacter("".to_string())
-  }
-}
-
-// -- Displays
 impl fmt::Display for Token {
   fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
     match self {
@@ -123,22 +106,6 @@ impl fmt::Display for Token {
   }
 }
 
-impl fmt::Display for LexerErrorKind {
-  fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-    match self {
-      LexerErrorKind::UnexpectedCharacter(char) => 
-        write!(f, "unexpected character: '{}'", char),
-
-      LexerErrorKind::UnterminatedString => 
-        write!(f, "unterminated string literal"),
-
-      LexerErrorKind::InvalidEscape(char) => 
-        write!(f, "invalid escape sequence: '{}'", char),
-    }
-  }
-}
-
-// -- Helpers
 fn lex_string(lexer: &mut logos::Lexer<Token>) -> Result<Arc<str>, LexerErrorKind> {
   let slice = lexer.slice();
 
@@ -156,6 +123,7 @@ fn lex_multiline_string(lexer: &mut logos::Lexer<Token>) -> Result<Arc<str>, Lex
 
   Ok(Arc::from(decoded.as_str()))
 }
+
 
 fn decode_string_escapes(string: &str) -> Result<String, LexerErrorKind> {
   let mut out   = String::with_capacity(string.len());
@@ -207,97 +175,4 @@ fn decode_string_escapes(string: &str) -> Result<String, LexerErrorKind> {
 
 fn lex_ident(lex: &mut logos::Lexer<Token>) -> Arc<str> {
   Arc::from(lex.slice())
-}
-
-fn clamp_span_to_opening_quote(source: &str, start: usize) -> (usize, usize) {
-  let safe_start = floor_char_boundary(source, start);
-  
-  // ищем конец строки где открылась кавычка
-  let line_end = source[safe_start..]
-    .char_indices()
-    .find(|(_, ch)| *ch == '\n')
-    .map(|(offset, _)| safe_start + offset)
-    .unwrap_or(source.len());
-  
-  // end минимум на 1 больше start
-  let safe_end = line_end.max(safe_start + 1).min(source.len());
-  
-  (safe_start, safe_end)
-}
-
-// Отматываем назад до ближайшей валидной границы char
-fn floor_char_boundary(string: &str, mut i: usize) -> usize {
-  if i >= string.len() {
-    return string.len();
-  }
-  // UTF-8 continuation bytes имеют вид 10xxxxxx (0x80..=0xBF)
-  while i > 0 && (string.as_bytes()[i] & 0xC0) == 0x80 {
-    i -= 1;
-  }
-  i
-}
-
-// -- LexerError
-#[derive(Debug, Clone)]
-pub struct LexerError {
-  pub kind: LexerErrorKind,
-  pub span: Span,
-}
-
-// -- LexerOutput
-#[derive(Debug, Clone)]
-pub struct LexerOutput {
-  pub tokens: Vec<Spanned<Token>>,
-  pub errors: Vec<LexerError>,
-}
-
-pub fn tokenize(source: &str) -> LexerOutput {
-  let mut tokens = Vec::new();
-  let mut errors = Vec::new();
-  
-  let mut lex = Token::lexer(source);
-
-  while let Some(result) = lex.next() {
-    let logos_span = lex.span();
-    let span = Span::new(logos_span.start, logos_span.end);
-
-    match result {
-      Err(LexerErrorKind::UnterminatedString) => {
-        let (safe_start, safe_end) = clamp_span_to_opening_quote(source, span.start);
-
-        let span = Span::new(safe_start, safe_end);
-
-        errors.push(LexerError {
-          kind: LexerErrorKind::UnterminatedString,
-          span
-        });
-      }
-
-      Err(LexerErrorKind::UnexpectedCharacter(_)) => {
-        let end  = floor_char_boundary(source, (span.start + 1).max(span.end));
-        let char = source[span.start..end].to_owned();
-
-        errors.push(LexerError {
-          kind: LexerErrorKind::UnexpectedCharacter(char),
-          span
-        });
-      }
-
-      Err(LexerErrorKind::InvalidEscape(char)) => {
-        errors.push(LexerError {
-          kind: LexerErrorKind::InvalidEscape(char),
-          span
-        })
-      }
-
-      // Остальные нормальные токены
-      Ok(other) => tokens.push(Spanned::new(other, span)),
-    }
-  }
-
-  // Добавляем Eof вручную, так будет удобнее парсеру
-  let eof_span = Span::new(source.len(), source.len());
-  tokens.push(Spanned::new(Token::Eof, eof_span));
-
-  LexerOutput { tokens, errors }
 }
