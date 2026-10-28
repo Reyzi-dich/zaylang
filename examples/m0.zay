@@ -1,5 +1,5 @@
 use std;
 
-fun main {
-  std:print("Hello, World!");
+fun main { 
+  std:print("Hello, World!\n");
 }
