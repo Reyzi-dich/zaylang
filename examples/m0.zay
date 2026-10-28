@@ -1,4 +1,4 @@
-use std;
+use pkg:std;
 
 fun main { 
   std:print("Hello, World!\n");
