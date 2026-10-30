@@ -1,53 +1,38 @@
 use std::fmt;
 
-pub type PkgId  = u32;
-pub type ModId  = u32;
+use super::id::{ PkgId, ModId, FileId };
 
 // -- Span
 #[derive(Copy, PartialEq, Eq, Debug, Clone)]
 pub struct Span {
-  pub pkg_id: PkgId,
-  pub mod_id: ModId,
-  pub start:  usize,
-  pub end:    usize,
+  pub file_id: FileId,
+  pub start:   usize,
+  pub end:     usize,
 }
 
 impl Span {
   pub fn new(
-    pkg_id: PkgId,
-    mod_id: ModId,
-    start:  usize,
-    end:    usize
+    file_id: FileId,
+    start:   usize,
+    end:     usize
   ) -> Self {
     Self {
-      pkg_id,
-      mod_id,
+      file_id,
       start,
       end
     }
   }
 
-  pub fn dummy() -> Self {
-    Self {
-      pkg_id: 0,
-      mod_id: 0,
-      start:  0,
-      end:    0
-    }
-  }
-
   pub fn merge(self, other: Self) -> Self {
-    assert_eq!(self.pkg_id, other.pkg_id, "Error: merge: spans from different packages");
-    assert_eq!(self.mod_id, other.mod_id, "Error: merge: spans from different modules");
+    assert_eq!(self.file_id.pkg_id(), other.file_id.pkg_id(), "Error: merge: the spans from different packages");
+    assert_eq!(self.file_id.mod_id(), other.file_id.mod_id(), "Error: merge: the spans from different modules");
 
-    let pkg_id = self.pkg_id;
-    let mod_id = self.mod_id;
-    let start  = self.start.min(other.start);
-    let end    = self.end.max(other.end);
+    let file_id = self.file_id;
+    let start   = self.start.min(other.start);
+    let end     = self.end.max(other.end);
 
     Self::new(
-      pkg_id,
-      mod_id,
+      file_id,
       start,
       end
     )
@@ -64,7 +49,12 @@ impl Span {
 
 impl fmt::Display for Span {
   fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-    write!(f, "{}:{}:{}:{}", self.pkg_id, self.mod_id, self.start, self.end)
+    write!(f, "{}:{}:{}:{}", 
+      self.file_id.pkg_id(),
+      self.file_id.mod_id(),
+      self.start,
+      self.end
+    )
   }
 }
 

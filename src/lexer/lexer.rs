@@ -1,11 +1,7 @@
 use logos::Logos;
 
-use crate::infra::span::{
-  Span,
-  Spanned,
-  PkgId,
-  ModId
-};
+use crate::infra::span::{ Span, Spanned };
+use crate::infra::id::FileId;
 
 use super::Token;
 use super::{ LexerError, LexerErrorKind };
@@ -16,7 +12,7 @@ pub struct LexerOutput {
   pub errors: Vec<LexerError>,
 }
 
-pub fn tokenize(pkg_id: PkgId, mod_id: ModId, input: &str) -> LexerOutput {
+pub fn tokenize(file_id: FileId, input: &str) -> LexerOutput {
   let mut tokens = Vec::new();
   let mut errors = Vec::new();
   
@@ -24,13 +20,13 @@ pub fn tokenize(pkg_id: PkgId, mod_id: ModId, input: &str) -> LexerOutput {
 
   while let Some(result) = lexer.next() {
     let logos_span = lexer.span();
-    let span = Span::new(pkg_id, mod_id, logos_span.start, logos_span.end);
+    let span = Span::new(file_id, logos_span.start, logos_span.end);
 
     match result {
       Err(LexerErrorKind::UnterminatedString) => {
         let (safe_start, safe_end) = clamp_span_to_opening_quote(input, span.start);
 
-        let span = Span::new(pkg_id, mod_id, safe_start, safe_end);
+        let span = Span::new(file_id, safe_start, safe_end);
 
         errors.push(LexerError {
           kind: LexerErrorKind::UnterminatedString,
@@ -61,7 +57,7 @@ pub fn tokenize(pkg_id: PkgId, mod_id: ModId, input: &str) -> LexerOutput {
   }
 
   // Добавляем Eof вручную, так будет удобнее парсеру
-  let eof_span = Span::new(pkg_id, mod_id, input.len(), input.len());
+  let eof_span = Span::new(file_id, input.len(), input.len());
   tokens.push(Spanned::new(Token::Eof, eof_span));
 
   LexerOutput { tokens, errors }

@@ -9,7 +9,7 @@ use clap::Parser;
 
 use args::Args;
 use lexer::{ tokenize };
-use infra::span::{ PkgId, ModId };
+use infra::id::{ PkgId, ModId, FileId };
 
 fn main() {
   let args = Args::parse();
@@ -23,10 +23,9 @@ fn main() {
     }
   };
 
-  let root_pkg_id: PkgId = 0;
-  let root_mod_id: ModId = 0;
+  let root_file_id = FileId::new(PkgId::new(0), ModId::new(0));
 
-  let lexer_output = tokenize(root_pkg_id, root_mod_id, &source);
+  let lexer_output = tokenize(root_file_id, &source);
 
   if !lexer_output.errors.is_empty() {
     eprintln!("Errors:\n{:?}", lexer_output.errors)
