@@ -1,4 +1,9 @@
+use codespan_reporting::diagnostic::{
+  self, Diagnostic as CodeSpanDiagnostic, Label      as CodeSpanLabel, Severity   as CodeSpanSeverity
+};
+
 use super::span::Span;
+use super::id::FileId;
 
 // -- Severity
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -124,4 +129,43 @@ impl Diagnostic {
   }
 }
 
+impl From<&Diagnostic> for CodeSpanDiagnostic<FileId> {
+  fn from(diagnostic: &Diagnostic) -> Self {
+    let severity = match diagnostic.severity() {
+      DiagnosticSeverity::Error   => CodeSpanSeverity::Error,
+      DiagnosticSeverity::Warning => CodeSpanSeverity::Warning,
+    };
 
+    let labels = diagnostic.labels()
+      .iter()
+      .map(|label| {
+          let key   = label.span.file_id;
+          let range = label.span.start..label.span.end;
+
+          let codespan_label = match label.style {
+            LabelStyle::Primary   => CodeSpanLabel::primary(key, range),
+            LabelStyle::Secondary => CodeSpanLabel::secondary(key, range),
+          };
+
+          codespan_label.with_message(label.message.clone())
+      })
+      .collect();
+
+    let mut notes = vec![];
+    for note in diagnostic.notes() {
+      notes.push(format!("note: {note}"));
+    }
+    for hint in diagnostic.hints() {
+      notes.push(format!("hint: {hint}"));
+    }
+
+    let message = diagnostic.message().to_owned();
+
+    let codespan_diagnostic = CodeSpanDiagnostic::new(severity)
+      .with_message(message)
+      .with_labels(labels)
+      .with_notes(notes);
+
+    codespan_diagnostic
+  }
+}
