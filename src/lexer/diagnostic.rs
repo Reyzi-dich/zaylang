@@ -1,10 +1,10 @@
-use crate::infra::diagnostics::{ Diagnostic, DiagnosticCode };
+use crate::infra::diagnostics::{ Diagnostic, DiagnosticCode, ToDiagnostic };
 
 use super::{ LexerError, LexerErrorKind };
 
-impl From<LexerError> for Diagnostic {
-  fn from(error: LexerError) -> Self {
-    let (code, message, primary_message, hint) = match error.kind {
+impl ToDiagnostic for LexerError {
+  fn to_diagnostic(&self) -> Diagnostic {
+    let (code, message, primary_message, hint) = match &self.kind {
       LexerErrorKind::UnexpectedCharacter(char) => (
         DiagnosticCode::ZAY01101,
         format!("unexpected character '{}'", char),
@@ -25,7 +25,7 @@ impl From<LexerError> for Diagnostic {
       ),
     };
 
-    let span = error.span;
+    let span = self.span;
 
     let mut diagnostic = Diagnostic::error(code, message);
 

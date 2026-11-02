@@ -10,10 +10,8 @@ use clap::Parser;
 use args::Args;
 use lexer::{ tokenize };
 use infra::id::{ PkgId, ModId, FileId };
-use infra::report::Report;
-use infra::diagnostics::Diagnostic;
+use infra::report::{ Report, Reportable };
 
-use crate::infra::source_map;
 use crate::infra::source_map::SourceMap;
 
 fn main() {
@@ -38,10 +36,7 @@ fn main() {
   if !lexer_output.errors.is_empty() {
     let mut report = Report::new();
 
-    for lexer_error in lexer_output.errors {
-      let diagnostic = lexer_error.into();
-      report.add(diagnostic);
-    }
+    lexer_output.collect_diagnostics(&mut report);
 
     report.emit(&source_map);
   }

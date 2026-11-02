@@ -183,3 +183,14 @@ impl From<&Diagnostic> for CodeSpanDiagnostic<FileId> {
     codespan_diagnostic
   }
 }
+
+/*
+  ? Почему для этого отдельный создан трейт 
+    вместо ручного From<...> for Diagnostic?
+  ! Чтобы было явно понятно во что тип переводится, 
+    метод `into()` не может дать такой конкретики 
+    без укзаания типа в дженерик параметре - что весьма громоздко.
+*/
+pub trait ToDiagnostic {
+  fn to_diagnostic(&self) -> Diagnostic;
+}

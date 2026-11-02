@@ -14,7 +14,8 @@ use super::id::FileId;
 use super::diagnostics::{
   Diagnostic,
   DiagnosticSeverity,
-  Label
+  Label,
+  ToDiagnostic
 };
 
 pub struct Report {
@@ -69,3 +70,16 @@ impl Report {
     }
   }
 }
+
+pub trait Reportable {
+  type Diagnostic: ToDiagnostic;
+
+  fn diagnostics(&self) -> &[Self::Diagnostic];
+
+  fn collect_diagnostics(&self, report: &mut Report) {
+    for diagnostic in self.diagnostics() {
+      report.diagnostics.push(diagnostic.to_diagnostic());
+    }
+  }
+}
+
