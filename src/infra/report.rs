@@ -64,7 +64,7 @@ impl Report {
           что возникает если `HashMap::get` вернул None.
           Если такое случится - это исключительно баг компилятора.
       */
-      term::emit(&mut writer.lock(), &config, &files, &codespan_diagnostic)
+      term::emit_to_io_write(&mut writer.lock(), &config, &files, &codespan_diagnostic)
         .expect("Report Error: failed to retrieve source file for diagnostic emission");
 
     }
