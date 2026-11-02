@@ -1,7 +1,10 @@
 use codespan_reporting::diagnostic::{
-  self, Diagnostic as CodeSpanDiagnostic, Label      as CodeSpanLabel, Severity   as CodeSpanSeverity
+  Diagnostic as CodeSpanDiagnostic, 
+  Label      as CodeSpanLabel, 
+  Severity   as CodeSpanSeverity
 };
 
+use super::diagnostic_codes::DiagnosticCode;
 use super::span::Span;
 use super::id::FileId;
 
@@ -51,10 +54,11 @@ pub struct Diagnostic {
   labels:   Vec<Label>,
   hints:    Vec<String>,
   notes:    Vec<String>,
+  code:     DiagnosticCode
 }
 
 impl Diagnostic {
-  pub fn error(message: impl Into<String>) -> Self {
+  pub fn error(code: DiagnosticCode, message: impl Into<String>) -> Self {
     let message = message.into();
 
     let severity = DiagnosticSeverity::Error;
@@ -68,10 +72,11 @@ impl Diagnostic {
       labels,
       hints,
       notes,
+      code
     }
   }
 
-  pub fn warning(message: impl Into<String>) -> Self {
+  pub fn warning(code: DiagnosticCode, message: impl Into<String>) -> Self {
     let message = message.into();
 
     let severity = DiagnosticSeverity::Warning;
@@ -85,6 +90,7 @@ impl Diagnostic {
       labels,
       hints,
       notes,
+      code
     }
   }
 
@@ -127,6 +133,10 @@ impl Diagnostic {
   pub fn notes(&self) -> &[String] {
     &self.notes
   }
+
+  pub fn code(&self) -> &DiagnosticCode {
+    &self.code
+  }
 }
 
 impl From<&Diagnostic> for CodeSpanDiagnostic<FileId> {
@@ -161,10 +171,13 @@ impl From<&Diagnostic> for CodeSpanDiagnostic<FileId> {
 
     let message = diagnostic.message().to_owned();
 
+    let code = diagnostic.code();
+
     let codespan_diagnostic = CodeSpanDiagnostic::new(severity)
       .with_message(message)
       .with_labels(labels)
-      .with_notes(notes);
+      .with_notes(notes)
+      .with_code(code);
 
     codespan_diagnostic
   }
