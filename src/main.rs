@@ -14,11 +14,11 @@ use infra::id::{ PkgId, ModId, FileId };
 fn main() {
   let args = Args::parse();
 
-  let source = match fs::read_to_string(&args.source_file) {
+  let source = match fs::read_to_string(&args.source_file_path) {
     Ok(string) => string,
 
     Err(err) => {
-      eprintln!("Failed to read '{}': {err}", args.source_file.display());
+      eprintln!("Failed to read '{}': {err}", args.source_file_path.display());
       process::exit(exitcode::NOINPUT);
     }
   };

@@ -10,7 +10,7 @@ pub struct Args {
   #[arg(
     help = "Path to the `.zay` source file"
   )]
-  pub source_file: PathBuf,
+  pub source_file_path: PathBuf,
 
   #[arg(
     long   = "tokens", 
