@@ -27,12 +27,14 @@ impl SourceMap {
     }
   }
 
-  pub fn add_file(&mut self, file_id: FileId, path: PathBuf) -> io::Result<()> {  
-    let src = fs::read_to_string(&path)?;
-
+  pub fn add_file(&mut self,
+    file_id: FileId,
+    path:    PathBuf, 
+    src:     String
+  ) -> io::Result<()> {  
     let source_file = SourceFile {
       path,
-      src,
+      src
     };
 
     self.files.insert(file_id, source_file);
