@@ -4,9 +4,10 @@ use codespan_reporting::diagnostic::{
   Severity   as CodeSpanSeverity
 };
 
-use super::diagnostic_codes::DiagnosticCode;
-use super::span::Span;
-use super::id::FileId;
+use crate::infra::span::Span;
+use crate::infra::id::FileId;
+
+use super::codes::DiagnosticCode;
 
 // -- Severity
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -17,7 +18,7 @@ pub enum DiagnosticSeverity {
 
 // -- LabelStyle
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum LabelStyle {
+enum LabelStyle {
   Primary,
   Secondary
 }
@@ -31,7 +32,7 @@ pub struct Label {
 }
 
 impl Label {
-  pub fn new(
+  fn new(
     span:    Span,
     message: impl Into<String>,
     style:   LabelStyle 
@@ -149,15 +150,15 @@ impl From<&Diagnostic> for CodeSpanDiagnostic<FileId> {
     let labels = diagnostic.labels()
       .iter()
       .map(|label| {
-          let key   = label.span.file_id;
-          let range = label.span.start..label.span.end;
+        let key   = label.span.file_id;
+        let range = label.span.start..label.span.end;
 
-          let codespan_label = match label.style {
-            LabelStyle::Primary   => CodeSpanLabel::primary(key, range),
-            LabelStyle::Secondary => CodeSpanLabel::secondary(key, range),
-          };
+        let codespan_label = match label.style {
+          LabelStyle::Primary   => CodeSpanLabel::primary(key, range),
+          LabelStyle::Secondary => CodeSpanLabel::secondary(key, range),
+        };
 
-          codespan_label.with_message(label.message.clone())
+        codespan_label.with_message(label.message.clone())
       })
       .collect();
 

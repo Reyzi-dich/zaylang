@@ -14,6 +14,7 @@ pub enum DiagnosticCode {
   ZAY01103, // Незакрытый блочный комментарий
   ZAY01104, // Целое число переполнено
   ZAY01105, // Float переполнен
+  ZAY01106, // Невалидный escape код
 
   // -- ZAY012xx - Парсер
   ZAY01201, // Неожиданный токен
@@ -36,6 +37,7 @@ impl fmt::Display for DiagnosticCode {
       Self::ZAY01103 => "ZAY01103",
       Self::ZAY01104 => "ZAY01104",
       Self::ZAY01105 => "ZAY01105",
+      Self::ZAY01106 => "ZAY01106",
 
       // -- Parser
       Self::ZAY01201 => "ZAY01201",
