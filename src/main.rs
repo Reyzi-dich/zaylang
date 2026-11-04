@@ -4,6 +4,7 @@ mod lexer;
 
 use std::process;
 use std::fs;
+use std::io;
 
 use clap::Parser;
 
@@ -42,7 +43,7 @@ fn main() {
   }
 
   if args.dump_tokens {
-    println!("Tokens:\n{:?}", lexer_output.tokens);
+    lexer_output.dump_tokens(io::stdout()).unwrap();
   }
 
 

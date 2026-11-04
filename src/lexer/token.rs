@@ -106,6 +106,39 @@ impl fmt::Display for Token {
   }
 }
 
+impl Token {
+  pub fn kind_name(&self) -> &'static str {
+    match self {
+      Token::Use | 
+      Token::Fun
+        => "keyword",
+
+      Token::LParen | Token::RParen | 
+      Token::LBrace | Token::RBrace | 
+      Token::Semicolon | 
+      Token::Colon
+        => "symbol",
+
+      Token::Identifier(_) 
+        => "ident",
+
+      Token::StringLiteral(_) | Token::MultiLineStringLiteral(_)
+        => "literal",
+
+      Token::Eof
+        => "eof",
+
+      Token::UnterminatedStringEof(_)       | 
+      Token::UnterminatedStringNewline(_)   |
+      Token::UnterminatedMultiLineString(_) 
+        => "unterminated string",
+
+      Token::Whitespace 
+        => "whitespace"
+    }
+  }
+}
+
 fn lex_string(lexer: &mut logos::Lexer<Token>) -> Result<Arc<str>, LexerErrorKind> {
   let slice = lexer.slice();
 
