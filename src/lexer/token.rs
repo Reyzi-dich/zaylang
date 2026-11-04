@@ -82,19 +82,19 @@ impl fmt::Display for Token {
 
       // -- Literals
       // `"..."`
-      Self::StringLiteral(string) => write!(f, "\"{string}\""),
+      Self::StringLiteral(string) => write!(f, "\"{}\"", string.escape_debug().to_string()),
 
       // `#"..."#`
-      Self::MultiLineStringLiteral(string) => write!(f, "#\"{string}\"#"),
+      Self::MultiLineStringLiteral(string) => write!(f, "#\"{}\"#", string.escape_debug().to_string()),
 
       // `"...`
-      Self::UnterminatedStringNewline(string) => write!(f, "\"{string}..."),
+      Self::UnterminatedStringNewline(string) => write!(f, "\"{}...", string.escape_debug().to_string()),
 
       // `"...`
-      Self::UnterminatedStringEof(string) => write!(f, "\"{string}..."),
+      Self::UnterminatedStringEof(string) => write!(f, "\"{}...", string.escape_debug().to_string()),
 
       // `#"...`
-      Self::UnterminatedMultiLineString(string) => write!(f, "\"{string}..."),
+      Self::UnterminatedMultiLineString(string) => write!(f, "\"{}...", string.escape_debug().to_string()),
 
       // -- Whitespace
       Self::Whitespace => write!(f, ""),
