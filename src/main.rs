@@ -1,6 +1,7 @@
 mod args;
 mod infra;
 mod lexer;
+mod ast;
 
 use std::process;
 use std::fs;
