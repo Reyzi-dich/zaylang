@@ -70,3 +70,8 @@ impl<T> Spanned<T> {
     Self { value, span }
   }
 }
+
+// -- Spanning
+pub trait GetSpan {
+  fn span(&self) -> Span;
+}
