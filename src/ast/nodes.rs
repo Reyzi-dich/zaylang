@@ -2,6 +2,12 @@ use std::sync::Arc;
 
 use crate::infra::span::Span;
 
+// -- File
+#[derive(Debug)]
+pub struct File {
+  pub items: Vec<Item>
+}
+
 // -- Basics
 #[derive(Debug, Clone)]
 pub struct Identifier {
