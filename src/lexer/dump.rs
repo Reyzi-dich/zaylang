@@ -9,10 +9,6 @@ use super::{ Token, LexerOutput };
 
 impl fmt::Display for Spanned<Token> {
   fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-    let token_kind  = &self.value.kind_name();
-    let token_value = &self.value.to_string();
-    let span        = &self.span.to_string();
-
     write!(f, " {:>10}  {:<7}  {}",
       &self.span.to_string().dimmed(),
       &self.value.kind_name().cyan(),

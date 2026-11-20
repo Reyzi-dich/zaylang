@@ -14,7 +14,6 @@ use super::id::FileId;
 use super::diagnostics::{
   Diagnostic,
   DiagnosticSeverity,
-  Label,
   ToDiagnostic
 };
 

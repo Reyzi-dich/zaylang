@@ -38,13 +38,14 @@ impl<W: io::Write> TreeRenderer for TerminalTreeRenderer<W> {
       PrettyBranch::Branch { label, children } => {
         writeln!(self.writer, "{connector}{label}")?;
 
-        // -- Проваливаемся в детей: пушим текущий is_last в стек предков
         self.ancestors_is_last.push(is_last);
+
         let len = children.len();
+
         for (i, child) in children.iter().enumerate() {
           self.render_branch(child, i == len - 1)?;
         }
-        // -- Обязательно откатываем стек при выходе обратно вверх
+
         self.ancestors_is_last.pop();
       }
 

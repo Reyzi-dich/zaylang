@@ -1,6 +1,6 @@
 use std::fmt;
 
-use super::id::{ PkgId, ModId, FileId };
+use super::id::{ FileId };
 
 // -- Span
 #[derive(Copy, PartialEq, Eq, Debug, Clone)]

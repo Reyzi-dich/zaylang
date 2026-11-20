@@ -13,8 +13,7 @@ use args::Args;
 use lexer::{ tokenize };
 use infra::id::{ PkgId, ModId, FileId };
 use infra::report::{ Report, Reportable };
-
-use crate::infra::source_map::SourceMap;
+use infra::source_map::SourceMap;
 
 fn main() {
   let args = Args::parse();

@@ -1,7 +1,6 @@
 use std::path::PathBuf;
 use std::collections::HashMap;
 use std::ops::Range;
-use std::fs;
 use std::io;
 
 use codespan_reporting::files::{ Error as FilesError, Files };
