@@ -2,6 +2,7 @@ mod args;
 mod infra;
 mod lexer;
 mod ast;
+mod parser;
 
 use std::process;
 use std::fs;

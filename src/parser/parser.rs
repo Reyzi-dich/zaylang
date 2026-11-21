@@ -1,0 +1,154 @@
+use crate::infra::span::{ Span, Spanned };
+use crate::ast::Identifier;
+use crate::lexer::Token;
+
+use super::{ ParseError, ParseErrorKind };
+
+pub struct Parser {
+  pub tokens: Vec<Spanned<Token>>,
+  pub errors: Vec<ParseError>,
+  pub cursor: usize
+}
+
+impl Parser {
+  pub fn new(tokens: Vec<Spanned<Token>>) -> Self {
+    let errors = vec![];
+    let cursor = 0;
+
+    Self {
+      tokens,
+      errors,
+      cursor
+    }
+  }
+
+  pub fn peek(&self) -> &Spanned<Token> {
+    &self.tokens[self.cursor]
+  } 
+
+  pub fn peek_ahead(&self, offset: usize) -> &Spanned<Token> {
+    &self.tokens[self.cursor + offset]
+  }
+
+  pub fn previous(&self) -> &Spanned<Token> {
+    let offset = 1;
+
+    &self.tokens[self.cursor - offset]
+  }
+
+  pub fn check(&self, expected_token: &Token) -> bool {
+    &self.tokens[self.cursor].value == expected_token
+  }
+
+  pub fn eat(&mut self) -> &Spanned<Token> {
+    let current_token = &self.tokens[self.cursor];
+    self.cursor += 1;
+
+    current_token
+  }
+
+  pub fn eat_if(&mut self, expected_token: &Token) -> bool {
+    if self.check(expected_token) {
+      self.cursor += 1;
+      true
+    } else {
+      false
+    }
+  }
+
+  pub fn eat_expect(&mut self, expected_token: &Token) -> Result<&Spanned<Token>, ParseError> {
+    let current_token = &self.tokens[self.cursor];
+
+    if &current_token.value == expected_token {
+      // -- * Используем ручной так как borrow checker жалуется.
+      self.cursor += 1;
+
+      Ok(current_token)
+    } else {
+      match expected_token {
+        Token::Colon => {
+          let kind = ParseErrorKind::ExpectedColon;
+          let span = self.previous().span;
+
+          let error = ParseError::new(
+            kind,
+            span
+          );
+
+          Err(error)
+        }
+
+        Token::Semicolon => {
+          let kind = ParseErrorKind::ExpectedSemicolon;
+          let span = self.previous().span;
+
+          let error = ParseError::new(
+            kind,
+            span
+          );
+
+          self.errors.push(error);
+
+          self.cursor += 1;
+
+          Ok(current_token)
+        }
+
+        _ => {
+          let expected = expected_token.clone();
+          let got      = current_token.value.clone();
+
+          let kind = ParseErrorKind::UnexpectedToken {
+            expected,
+            got
+          };
+            
+          let span = current_token.span;
+
+          let error = ParseError::new(
+            kind,
+            span
+          );
+
+          Err(error)
+        }
+      }
+    }
+  }
+
+  pub fn expect_ident(&mut self) -> Result<Identifier, ParseError> {
+    match self.peek().value.clone() {
+      Token::Identifier(name) => {
+        let span = self.eat().span.clone();
+
+        let identifier = Identifier { 
+          name, 
+          span 
+        };
+
+        Ok(identifier)
+      }
+
+      _ => {
+        let span = self.current_span();
+
+        let kind = ParseErrorKind::ExpectedIdent;
+
+        let error = ParseError::new(
+          kind,
+          span
+        );
+
+        Err(error)
+      }
+    }
+  }
+
+  pub fn current_span(&self) -> Span {
+    self.peek().span.clone()
+  }
+
+  pub fn push_error(&mut self, error: ParseError) {
+    self.errors.push(error);
+  }
+}
