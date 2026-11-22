@@ -21,6 +21,7 @@ pub enum Token {
   #[token("{")] LBrace,
   #[token("}")] RBrace,
 
+  #[token(",")] Comma,
   #[token(":")] Colon,
   #[token(";")] Semicolon,
 
@@ -80,6 +81,7 @@ impl fmt::Display for Token {
       Self::LBrace => write!(f, "{{"),
       Self::RBrace => write!(f, "}}"),
 
+      Self::Comma     => write!(f, ","),
       Self::Colon     => write!(f, ":"),
       Self::Semicolon => write!(f, ";"),
 
@@ -125,7 +127,8 @@ impl Token {
       Token::LParen | Token::RParen | 
       Token::LBrace | Token::RBrace | 
       Token::Semicolon | 
-      Token::Colon
+      Token::Colon     |
+      Token::Comma  
         => "symbol",
 
       Token::Identifier(_) 
