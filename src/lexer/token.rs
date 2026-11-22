@@ -12,6 +12,7 @@ pub enum Token {
   #[token("use")] Use,
   #[token("mod")] Mod,
   #[token("pkg")] Pkg,
+  #[token("all")] All,
   #[token("fun")] Fun,
 
   // -- Symbols
@@ -70,6 +71,7 @@ impl fmt::Display for Token {
       Self::Use => write!(f, "use"),
       Self::Mod => write!(f, "mod"),
       Self::Pkg => write!(f, "pkg"),
+      Self::All => write!(f, "all"),
       Self::Fun => write!(f, "fun"),
 
       // -- Symbols
@@ -116,6 +118,7 @@ impl Token {
       Token::Use | 
       Token::Mod |
       Token::Pkg |
+      Token::All |
       Token::Fun
         => "keyword",
 
