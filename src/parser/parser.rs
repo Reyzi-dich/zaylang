@@ -123,6 +123,9 @@ impl Parser {
     let is_matched = expected_tokens.contains(current_token);
 
     if is_matched {
+      // -- * Используем ручной так как borrow checker жалуется.
+      self.cursor += 1;
+
       Ok(current_token)
     } else {
       let expected = expected_tokens.to_vec();
