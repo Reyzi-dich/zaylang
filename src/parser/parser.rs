@@ -56,14 +56,14 @@ impl Parser {
     }
   }
 
-  pub fn eat_expect(&mut self, expected_token: &Token) -> Result<&Spanned<Token>, ()> {
+  pub fn eat_expect(&mut self, expected_token: &Token) -> Result<(), ()> {
     let current_token = &self.tokens[self.cursor];
 
     if &current_token.value == expected_token {
       // -- * Используем ручной так как borrow checker жалуется.
       self.cursor += 1;
 
-      Ok(current_token)
+      Ok(())
     } else {
       match expected_token {
         Token::Colon => {
@@ -91,7 +91,7 @@ impl Parser {
 
           self.errors.push(error);
 
-          Ok(current_token)
+          Ok(())
         }
 
         _ => {
