@@ -91,8 +91,6 @@ impl Parser {
 
           self.errors.push(error);
 
-          self.cursor += 1;
-
           Ok(current_token)
         }
 
