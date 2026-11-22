@@ -146,7 +146,7 @@ impl Parser {
     }
   }
 
-  pub fn expect_ident(&mut self) -> Result<Identifier, ()> {
+  pub fn expect_identifier(&mut self) -> Result<Identifier, ()> {
     match self.peek().value.clone() {
       Token::Identifier(name) => {
         let span = self.eat().span.clone();
