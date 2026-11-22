@@ -180,6 +180,10 @@ impl Parser {
     self.peek().span.clone()
   }
 
+  pub fn previous_span(&self) -> Span {
+    self.previous().span.clone()
+  }
+
   pub fn push_error(&mut self, error: ParseError) {
     self.errors.push(error);
   }
