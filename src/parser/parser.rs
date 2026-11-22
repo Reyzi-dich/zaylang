@@ -56,7 +56,7 @@ impl Parser {
     }
   }
 
-  pub fn eat_expect(&mut self, expected_token: &Token) -> Result<&Spanned<Token>, ParseError> {
+  pub fn eat_expect(&mut self, expected_token: &Token) -> Result<&Spanned<Token>, ()> {
     let current_token = &self.tokens[self.cursor];
 
     if &current_token.value == expected_token {
@@ -75,7 +75,9 @@ impl Parser {
             span
           );
 
-          Err(error)
+          self.errors.push(error);
+
+          Err(())
         }
 
         Token::Semicolon => {
@@ -110,13 +112,15 @@ impl Parser {
             span
           );
 
-          Err(error)
+          self.errors.push(error);
+
+          Err(())
         }
       }
     }
   }
 
-  pub fn expect_ident(&mut self) -> Result<Identifier, ParseError> {
+  pub fn expect_ident(&mut self) -> Result<Identifier, ()> {
     match self.peek().value.clone() {
       Token::Identifier(name) => {
         let span = self.eat().span.clone();
@@ -139,7 +143,9 @@ impl Parser {
           span
         );
 
-        Err(error)
+        self.errors.push(error);
+
+        Err(())
       }
     }
   }
