@@ -10,6 +10,8 @@ use super::LexerErrorKind;
 pub enum Token {
   // -- Keywords
   #[token("use")] Use,
+  #[token("mod")] Mod,
+  #[token("pkg")] Pkg,
   #[token("fun")] Fun,
 
   // -- Symbols
@@ -66,6 +68,8 @@ impl fmt::Display for Token {
     match self {
       // -- Keywords
       Self::Use => write!(f, "use"),
+      Self::Mod => write!(f, "mod"),
+      Self::Pkg => write!(f, "pkg"),
       Self::Fun => write!(f, "fun"),
 
       // -- Symbols
@@ -110,6 +114,8 @@ impl Token {
   pub fn kind_name(&self) -> &'static str {
     match self {
       Token::Use | 
+      Token::Mod |
+      Token::Pkg |
       Token::Fun
         => "keyword",
 
