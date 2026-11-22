@@ -8,6 +8,11 @@ pub enum ParseErrorKind {
     got:      Token,
   },
 
+  ExpectedOneOf {
+    expected: Vec<Token>,
+    got:      Token,
+  },
+
   UnexpectedEof {
     expected: Token,
   },
