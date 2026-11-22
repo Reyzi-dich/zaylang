@@ -118,6 +118,34 @@ impl Parser {
     }
   }
 
+  pub fn eat_expect_any(&mut self, expected_tokens: &[Token]) -> Result<&Token, ()> {
+    let current_token = &self.tokens[self.cursor].value;
+    let is_matched = expected_tokens.contains(current_token);
+
+    if is_matched {
+      Ok(current_token)
+    } else {
+      let expected = expected_tokens.to_vec();
+      let got      = current_token.clone();
+
+      let kind = ParseErrorKind::ExpectedOneOf { 
+        expected,
+        got
+      };
+
+      let span = self.current_span();
+
+      let error = ParseError::new(
+        kind,
+        span
+      );
+
+      self.errors.push(error);
+
+      Err(())
+    }
+  }
+
   pub fn expect_ident(&mut self) -> Result<Identifier, ()> {
     match self.peek().value.clone() {
       Token::Identifier(name) => {
