@@ -54,10 +54,16 @@ pub enum UseImport {
 }
 
 #[derive(Debug)]
-pub struct FunItem {
+pub struct FunHeader {
   pub name: Identifier,
-  pub body: Option<Block>,
   pub span: Span
+}
+
+#[derive(Debug)]
+pub struct FunItem {
+  pub header: FunHeader,
+  pub body:   Block,
+  pub span:   Span
 }
 
 // -- Statements

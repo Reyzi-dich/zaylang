@@ -28,19 +28,24 @@ impl From<&Item> for PrettyBranch {
   }
 }
 
+impl From<&FunHeader> for PrettyBranch {
+  fn from(fun_header: &FunHeader) -> Self {
+    let name = (&fun_header.name).into();
+
+    let children = vec![name];
+
+    let label = with_span("FunHeader", fun_header.span);
+
+    PrettyBranch::branch(label, children)
+  }
+}
+
 impl From<&FunItem> for PrettyBranch {
   fn from(fun_item: &FunItem) -> Self {
-    let mut children = vec![];
+    let header = (&fun_item.header).into();
+    let body   = (&fun_item.body).into();
 
-    let name = (&fun_item.name).into();
-
-    if let Some(body) = &fun_item.body {
-      let body = body.into();
-
-      children.push(body);
-    }
-
-    children.push(name);
+    let children = vec![header, body];
 
     let label = with_span("FunItem", fun_item.span);
 
