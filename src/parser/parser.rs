@@ -1,5 +1,5 @@
 use crate::infra::span::{ Span, Spanned };
-use crate::ast::Identifier;
+use crate::ast::{ Identifier, Path, PathSegment };
 use crate::lexer::Token;
 
 use super::{ ParseError, ParseErrorKind };
@@ -177,6 +177,47 @@ impl Parser {
         Err(())
       }
     }
+  }
+
+  pub fn parse_path(&mut self) -> Result<Path, ()> {
+    let start = self.current_span();
+
+    let first_segment = self.parse_path_segment()?;
+
+    let mut segments = vec![first_segment];
+
+    while self.peek().value == Token::Colon {
+      self.eat();
+
+      let segment = self.parse_path_segment()?;
+
+      segments.push(segment);
+    }
+
+    // исключаем текущий токен, на котом сейчас стоит курсор.
+    let end = self.previous_span();
+
+    let span = start.merge(end);
+
+    let path = Path {
+      segments,
+      span
+    };
+
+    Ok(path)
+  }
+
+  fn parse_path_segment(&mut self) -> Result<PathSegment, ()> {
+    let span = self.current_span();
+
+    let name = self.expect_identifier()?;
+
+    let path_segment = PathSegment {
+      name,
+      span
+    };
+
+    Ok(path_segment)
   }
 
   pub fn current_span(&self) -> Span {
