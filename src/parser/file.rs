@@ -3,11 +3,13 @@ use crate::ast::File;
 use super::Parser;
 
 impl Parser {
-  pub fn parse_file(&mut self) -> File {
-    let items = self.parse_items();
+  pub fn parse_file(&mut self) -> Result<File, ()> {
+    let items = self.parse_items()?;
 
-    File {
+    let file = File {
       items
-    }
+    };
+
+    Ok(file)
   }
 }
